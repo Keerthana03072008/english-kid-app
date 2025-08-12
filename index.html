@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>🌟 CEFR English Learning for Kids (No Listening)</title>
+<style>
+  body {
+    background: linear-gradient(135deg, #e0f7fa, #ffe0b2);
+    font-family: 'Comic Sans MS', cursive, sans-serif;
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+    color: #333;
+  }
+  h1 {
+    color: #00796b;
+    margin-bottom: 10px;
+  }
+  .container {
+    background: #fffde7;
+    border: 5px dashed #00796b;
+    border-radius: 25px;
+    padding: 30px 25px;
+    max-width: 480px;
+    box-shadow: 0 10px 30px rgba(0, 121, 107, 0.3);
+    width: 100%;
+  }
+  .buttons {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .buttons button {
+    background-color: #00796b;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 15px;
+    cursor: pointer;
+    font-weight: bold;
+    box-shadow: 0 5px 15px rgba(0,121,107,0.4);
+    transition: background-color 0.3s ease;
+    flex: 1;
+    margin: 0 5px;
+  }
+  .buttons button:hover {
+    background-color: #004d40;
+  }
+  .question-box {
+    background: #b2dfdb;
+    border-radius: 20px;
+    padding: 25px 20px;
+    min-height: 120px;
+    font-size: 1.3rem;
+    color: #004d40;
+    margin-bottom: 15px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  input[type="text"], textarea {
+    width: 100%;
+    font-size: 1.1rem;
+    padding: 12px 15px;
+    border-radius: 15px;
+    border: 2px solid #00796b;
+    resize: vertical;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+    font-family: 'Comic Sans MS', cursive, sans-serif;
+  }
+  button#submitAnswer {
+    background-color: #00796b;
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 15px;
+    cursor: pointer;
+    font-weight: bold;
+    box-shadow: 0 5px 15px rgba(0,121,107,0.5);
+    transition: background-color 0.3s ease;
+  }
+  button#submitAnswer:hover {
+    background-color: #004d40;
+  }
+  .feedback {
+    margin-top: 15px;
+    font-weight: bold;
+    font-size: 1.1rem;
+    min-height: 28px;
+  }
+</style>
+</head>
+<body>
+
+<h1>🌟English Learning for Kids</h1>
+<div class="container">
+  <div class="buttons">
+    <button data-category="grammar">Grammar</button>
+    <button data-category="vocab">Vocabulary</button>
+    <button data-category="writing">Writing</button>
+  </div>
+
+  <div class="question-box" id="questionBox">Select a category to start!</div>
+
+  <textarea id="answerInput" rows="4" placeholder="Type your answer here..."></textarea>
+
+  <button id="submitAnswer">Submit Answer</button>
+
+  <div class="feedback" id="feedback"></div>
+</div>
+
+<script>
+  // Example: ~10 questions per category - you can add more by extending these arrays!
+  const data = {
+    grammar: [
+      { question: "Fill in the blank: She ___ happy. (is/are)", answer: "is" },
+      { question: "Choose the correct verb: They ___ playing. (is/are)", answer: "are" },
+      { question: "Fill in the blank: I ___ a book. (have/has)", answer: "have" },
+      { question: "Fill in the blank: He ___ my brother. (is/are)", answer: "is" },
+      { question: "Choose the correct form: We ___ going home. (is/are)", answer: "are" },
+      { question: "Fill in the blank: You ___ very kind. (is/are)", answer: "are" },
+      { question: "Choose the correct word: It ___ raining. (is/are)", answer: "is" },
+      { question: "Fill in the blank: They ___ at school. (is/are)", answer: "are" },
+      { question: "Choose the correct verb: I ___ hungry. (am/is)", answer: "am" },
+      { question: "Fill in the blank: She ___ three cats. (have/has)", answer: "has" }
+    ],
+    vocab: [
+      { question: "What is the opposite of 'big'?", answer: "small" },
+      { question: "Name a fruit that is yellow.", answer: "banana" },
+      { question: "What do we call the animal that barks?", answer: "dog" },
+      { question: "What is the color of the sky?", answer: "blue" },
+      { question: "Name a vegetable that is orange.", answer: "carrot" },
+      { question: "What do we wear on our feet?", answer: "shoes" },
+      { question: "Name a tool used to write.", answer: "pen" },
+      { question: "What do bees make?", answer: "honey" },
+      { question: "What is the opposite of 'fast'?", answer: "slow" },
+      { question: "Name a sport played with a ball.", answer: "football" }
+
+  ],
+     
+
+    writing: [
+      { question: "Write a sentence about your favorite animal.", answer: null },
+      { question: "Write three words that rhyme with 'cat'.", answer: null },
+      { question: "Write a short story about a sunny day.", answer: null },
+      { question: "Describe your best friend in one sentence.", answer: null },
+      { question: "Write a sentence using the word 'happy'.", answer: null },
+      { question: "Write three things you see in a park.", answer: null },
+      { question: "Write a sentence about your favorite food.", answer: null },
+      { question: "Describe what you do after school.", answer: null },
+      { question: "Write a sentence using the word 'play'.", answer: null },
+      { question: "Write about your favorite holiday.", answer: null }
+    ]
+  };
+
+  let currentCategory = null;
+  let currentQuestion = null;
+
+  const buttons = document.querySelectorAll('.buttons button');
+  const questionBox = document.getElementById('questionBox');
+  const answerInput = document.getElementById('answerInput');
+  const submitBtn = document.getElementById('submitAnswer');
+  const feedback = document.getElementById('feedback');
+
+  function pickQuestion(category) {
+    const questions = data[category];
+    const index = Math.floor(Math.random() * questions.length);
+    return questions[index];
+  }
+
+  buttons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      currentCategory = btn.dataset.category;
+      currentQuestion = pickQuestion(currentCategory);
+
+      questionBox.textContent = currentQuestion.question;
+      answerInput.value = '';
+      feedback.textContent = '';
+      answerInput.placeholder = "Type your answer here...";
+
+      if(currentCategory === "writing"){
+        answerInput.rows = 5;
+      } else {
+        answerInput.rows = 3;
+      }
+    });
+  });
+
+  submitBtn.addEventListener('click', () => {
+    if (!currentQuestion) {
+      feedback.textContent = "Please select a category and question first!";
+      feedback.style.color = "red";
+      return;
+    }
+
+    const userAnswer = answerInput.value.trim().toLowerCase();
+
+    if(currentQuestion.answer === null){
+      // Open-ended question
+      if(userAnswer.length < 3){
+        feedback.textContent = "Try writing a bit more!";
+        feedback.style.color = "orange";
+      } else {
+        feedback.textContent = "Great answer! Keep practicing! 🎉";
+        feedback.style.color = "green";
+      }
+    } else {
+      // Closed question - check answer
+      if(userAnswer === currentQuestion.answer.toLowerCase()){
+        feedback.textContent = "Correct! Well done! 🎉";
+        feedback.style.color = "green";
+      } else {
+        feedback.textContent = `Oops! The correct answer is "${currentQuestion.answer}". Try again!`;
+        feedback.style.color = "red";
+      }
+    }
+  });
+</script>
+
+</body>
+</html>
